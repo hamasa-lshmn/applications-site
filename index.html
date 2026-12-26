@@ -308,6 +308,13 @@ try{if(document.documentElement.classList.contains("boot")){setTimeout(function(
         el.textContent = num + " MB";
       }
     });
+    /* A build carries the APKs inside it, so a new release only reaches these
+       buttons after a rebuild. GitHub's own schedule was meant to start that
+       rebuild and did not fire at all, so the page asks the deployment to check
+       itself once per visit and start a deploy when it is behind. Nothing here
+       is trusted to be fast: a stale visit starts the build, the next visit
+       gets the new file. */
+    fetch("/api/fresh", {credentials: "omit"}).catch(function(){});
   }).catch(function(){});
 })();
 </script>
