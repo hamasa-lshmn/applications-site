@@ -1652,3 +1652,24 @@ html[dir="rtl"] .band::before { transform-origin: 100% 50%; }
 .switch label { transition: color 0.25s ease, background-color 0.25s ease, transform 0.16s cubic-bezier(0.2, 0.9, 0.2, 1); }
 .reg a:active { background: rgba(226, 69, 42, 0.1); }
 .reg a { transition: background-color 0.2s ease; }
+
+/* ---------- the app icon: the real launcher artwork, in a fixed box ---------- */
+
+.plate__head {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.75rem, 3vw, 1.15rem);
+}
+
+.plate__head + .plate__latin {
+  margin-inline-start: calc(clamp(52px, 14vw, 66px) + clamp(0.75rem, 3vw, 1.15rem));
+}
+
+.plate__icon {
+  flex: none;
+  width: clamp(52px, 14vw, 66px);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 7px;
+  display: block;
+}
