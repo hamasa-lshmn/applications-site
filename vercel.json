@@ -2,9 +2,22 @@
   "buildCommand": "sh build.sh",
   "outputDirectory": "out",
   "rewrites": [
-    { "source": "/awtar-android.apk", "destination": "/api/download?app=awtar" },
-    { "source": "/hikayat-android.apk", "destination": "/api/download?app=hikayat" },
-    { "source": "/masader-android.apk", "destination": "/api/download?app=masader" }
+    {
+      "source": "/awtar-android.apk",
+      "destination": "/api/download?app=awtar"
+    },
+    {
+      "source": "/hikayat-android.apk",
+      "destination": "/api/download?app=hikayat"
+    },
+    {
+      "source": "/masader-android.apk",
+      "destination": "/api/download?app=masader"
+    },
+    {
+      "source": "/api/sizes",
+      "destination": "/api/download?app=all"
+    }
   ],
   "headers": [
     {

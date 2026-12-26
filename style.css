@@ -1098,7 +1098,11 @@ html[dir="rtl"] .progress i { transform-origin: 100% 50%; }
   font-size: 0.66rem;
   letter-spacing: 0.08em;
   opacity: 0.65;
+  display: none;
 }
+
+/* shown only once the real size has been filled in */
+.btn__meta:not(:empty) { display: inline; }
 
 .doc[dir="rtl"] .btn__meta {
   font-family: var(--body);
