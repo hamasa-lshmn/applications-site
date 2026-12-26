@@ -1478,3 +1478,9 @@ html[dir="rtl"] .band::before { transform-origin: 100% 50%; }
 @media (min-width: 52rem) {
   .plate__name { font-size: clamp(3.2rem, 7.6vw, 6.6rem); }
 }
+
+/* on a phone the first screen shows the name and the start of the work,
+   so the page never reads as an empty frame */
+@media (max-width: 51.99rem) {
+  .hero { min-height: calc(86svh - var(--mast)); }
+}
