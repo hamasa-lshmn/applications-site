@@ -249,5 +249,44 @@
 <script>
 try{if(document.documentElement.classList.contains("boot")){setTimeout(function(){sessionStorage.setItem("seen","1");},1000);}}catch(e){}
 </script>
+<script>
+/* The pen follows the pointer on a mouse, and only there: no touch, no reduced motion. */
+(function(){
+  var fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(!fine || calm) return;
+  var wrap = document.createElement("div");
+  wrap.className = "ink";
+  wrap.setAttribute("aria-hidden", "true");
+  wrap.innerHTML = '<i class="ink__ring"></i><i class="ink__dot"></i>';
+  document.body.appendChild(wrap);
+  var ring = wrap.firstChild, dot = wrap.lastChild;
+  var tx = window.innerWidth / 2, ty = window.innerHeight / 2;
+  var rx = tx, ry = ty, dx = tx, dy = ty, seen = false;
+  window.addEventListener("mousemove", function(e){
+    tx = e.clientX; ty = e.clientY;
+    if(!seen){ seen = true; wrap.classList.add("ink--on"); document.documentElement.classList.add("pen-cursor"); }
+  }, {passive: true});
+  function tick(){
+    rx += (tx - rx) * 0.14;
+    ry += (ty - ry) * 0.14;
+    dx += (tx - dx) * 0.42;
+    dy += (ty - dy) * 0.42;
+    ring.style.transform = "translate3d(" + rx + "px," + ry + "px,0)";
+    dot.style.transform = "translate3d(" + dx + "px," + dy + "px,0)";
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+  var live = "a, button, label, .reg__code, input";
+  document.addEventListener("mouseover", function(e){
+    if(e.target.closest && e.target.closest(live)) wrap.classList.add("ink--live");
+  });
+  document.addEventListener("mouseout", function(e){
+    if(e.target.closest && e.target.closest(live)) wrap.classList.remove("ink--live");
+  });
+  window.addEventListener("mousedown", function(){ wrap.classList.add("ink--press"); });
+  window.addEventListener("mouseup", function(){ wrap.classList.remove("ink--press"); });
+})();
+</script>
 </body>
 </html>
