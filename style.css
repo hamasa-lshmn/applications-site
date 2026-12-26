@@ -1104,3 +1104,45 @@ html[dir="rtl"] .progress i { transform-origin: 100% 50%; }
   font-size: 0.78rem;
   letter-spacing: 0;
 }
+
+/* keep the marginal motifs off small screens (they are desktop furniture) */
+@media (max-width: 51.99rem) {
+  .motif { display: none; }
+}
+
+/* ---------- live site links on the tool register ---------- */
+
+.reg li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+}
+
+.reg li > a:first-child {
+  justify-self: stretch;
+  width: 100%;
+  min-width: 0;
+}
+
+.reg .reg__code {
+  align-self: start;
+  padding-block: 1.05rem;
+  padding-inline-start: 0.9rem;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--stone);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.reg .reg__code::before { display: none; }
+
+.reg .reg__code:hover,
+.reg .reg__code:focus-visible { color: var(--red); }
+
+@media (min-width: 48rem) {
+  .reg .reg__code { align-self: center; padding-block: 0; }
+}
