@@ -248,7 +248,7 @@ html[dir="rtl"] .progress i { transform-origin: 100% 50%; }
   position: relative;
   min-height: calc(100svh - var(--mast));
   display: grid;
-  align-content: center;
+  align-content: end;
   padding-block: clamp(2.5rem, 9vh, 6rem) clamp(2rem, 6vh, 4rem);
   overflow: hidden;
   isolation: isolate;
@@ -1145,4 +1145,336 @@ html[dir="rtl"] .progress i { transform-origin: 100% 50%; }
 
 @media (min-width: 48rem) {
   .reg .reg__code { align-self: center; padding-block: 0; }
+}
+
+/* ============================================================
+   MOTION PASS — one opening, weight on the scroll, punch on touch
+   Pure CSS. Nothing here needs JavaScript, and every block is
+   inside a reduced-motion guard.
+   ============================================================ */
+
+/* ---------- the opening: a curtain that lifts ---------- */
+
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  pointer-events: none;
+  will-change: clip-path;
+}
+
+.curtain::before {
+  content: "";
+  width: min(32vw, 220px);
+  height: 2px;
+  background: var(--red);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .curtain { display: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .curtain {
+    animation: curtain-lift 1.15s cubic-bezier(0.76, 0, 0.24, 1) 0.62s both;
+  }
+
+  .curtain::before {
+    animation: curtain-line 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+@keyframes curtain-line {
+  0% { transform: scaleX(0); opacity: 1; }
+  52% { transform: scaleX(1); opacity: 1; }
+  78% { transform: scaleX(1); opacity: 0; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+
+@keyframes curtain-lift {
+  from { clip-path: inset(0 0 0 0); }
+  to { clip-path: inset(0 0 100% 0); visibility: hidden; }
+}
+
+/* the hero enters behind the curtain, in order, with weight */
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero__name span { animation-delay: 0.78s; }
+  .hero__name span:nth-child(2) { animation-delay: 0.9s; }
+  .hero__rule { animation-delay: 1.3s; }
+  .hero__foot { animation-delay: 1.44s; }
+  .seal { animation-delay: 1.66s; }
+}
+
+/* the chisel now carries the line up as it wipes in */
+
+@keyframes chisel-ltr {
+  0% { clip-path: inset(0 100% 0 0); transform: translateY(0.17em); }
+  100% { clip-path: inset(0 0 0 0); transform: none; }
+}
+
+@keyframes chisel-rtl {
+  0% { clip-path: inset(0 0 0 100%); transform: translateY(0.17em); }
+  100% { clip-path: inset(0 0 0 0); transform: none; }
+}
+
+/* ---------- scale and contrast on the name ---------- */
+
+.doc[dir="ltr"] .hero__name {
+  font-size: clamp(3.3rem, 20vw, 11.5rem);
+  line-height: 0.96;
+  letter-spacing: -0.025em;
+}
+
+.doc[dir="rtl"] .hero__name {
+  font-size: clamp(3.8rem, 22vw, 12.5rem);
+  line-height: 1.16;
+}
+
+.doc[dir="rtl"] .hero__name span:last-child { padding-inline-start: 0.1em; }
+.doc[dir="ltr"] .hero__name span:last-child { padding-inline-start: 0.72em; }
+
+/* the name drifts against the scroll: kinetic, not decorative */
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .doc[dir="ltr"] .hero__name {
+      animation: name-drift-ltr linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 90vh;
+    }
+
+    .doc[dir="rtl"] .hero__name {
+      animation: name-drift-rtl linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 90vh;
+    }
+  }
+}
+
+@keyframes name-drift-ltr {
+  from { transform: translateX(0) scale(1); }
+  to { transform: translateX(-2.2%) scale(1.045); }
+}
+
+@keyframes name-drift-rtl {
+  from { transform: translateX(0) scale(1); }
+  to { transform: translateX(2.2%) scale(1.045); }
+}
+
+/* a hard red tick on the rule, so the hero has one hot edge */
+
+.hero__rule { position: relative; }
+
+.hero__rule::before {
+  content: "";
+  position: absolute;
+  inset-block: -3px;
+  inset-inline-start: 0;
+  width: 3.5rem;
+  background: var(--red);
+}
+
+.doc[dir="rtl"] .hero__rule::before { inset-inline-start: auto; inset-inline-end: 0; }
+
+/* ---------- the plates: depth behind, weight on entry ---------- */
+
+.plate::before {
+  content: attr(data-n);
+  position: absolute;
+  inset-block-start: -0.14em;
+  inset-inline-end: -0.03em;
+  z-index: 0;
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: clamp(7rem, 26vw, 17rem);
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(236, 229, 216, 0.085);
+  pointer-events: none;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .plate__grid {
+      animation: settle-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+
+    .plate__body > * {
+      animation: lift-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 92%;
+    }
+
+    .plate__body > *:nth-child(2) { animation-range: entry 4% entry 94%; }
+    .plate__body > *:nth-child(3) { animation-range: entry 8% entry 96%; }
+    .plate__body > *:nth-child(4) { animation-range: entry 12% entry 98%; }
+    .plate__body > *:nth-child(5) { animation-range: entry 16% entry 100%; }
+    .plate__body > *:nth-child(6) { animation-range: entry 20% entry 100%; }
+    .plate__body > *:nth-child(7) { animation-range: entry 24% entry 100%; }
+
+    .plate::before {
+      animation: ghost-drift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 100%;
+    }
+  }
+}
+
+@keyframes settle-in {
+  from { transform: translateY(2.4rem) scale(0.988); }
+  to { transform: none; }
+}
+
+@keyframes lift-in {
+  from { opacity: 0; transform: translateY(1.7rem); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes ghost-drift {
+  from { transform: translateY(1.6rem); opacity: 0; }
+  35% { opacity: 1; }
+  to { transform: translateY(-1.6rem); opacity: 1; }
+}
+
+/* ---------- the paper band arrives as a sheet ---------- */
+
+.band { position: relative; }
+
+.band::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  height: 2px;
+  background: var(--red);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+html[dir="rtl"] .band::before { transform-origin: 100% 50%; }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .band {
+      animation: sheet-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 62%;
+    }
+
+    .band::before {
+      animation: tick-x linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+
+@keyframes sheet-in {
+  from { transform: translateY(2.6rem) scale(1.028); }
+  to { transform: none; }
+}
+
+@keyframes tick-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* ---------- section heads draw themselves ---------- */
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .section-head .fill {
+      animation: fill-x linear both;
+      animation-timeline: view();
+      animation-range: entry 15% entry 85%;
+      transform-origin: 0 50%;
+    }
+
+    .doc[dir="rtl"] .section-head .fill { transform-origin: 100% 50%; }
+  }
+}
+
+@keyframes fill-x {
+  from { transform: translateY(-0.35em) scaleX(0); }
+  to { transform: translateY(-0.35em) scaleX(1); }
+}
+
+/* ---------- punch: press, hover, focus ---------- */
+
+.btn {
+  position: relative;
+  transition: background-color 0.26s ease, color 0.26s ease,
+              transform 0.18s cubic-bezier(0.2, 0.9, 0.2, 1),
+              box-shadow 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn:hover,
+.btn:focus-visible {
+  transform: translate(-2px, -2px);
+  box-shadow: 3px 3px 0 var(--red-deep);
+}
+
+.btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.link { transition: color 0.2s ease, border-color 0.2s ease, transform 0.18s cubic-bezier(0.2, 0.9, 0.2, 1); }
+.link:hover .ar { transform: translate(3px, -3px); }
+.doc[dir="rtl"] .link:hover .ar { transform: scaleX(-1) translate(3px, -3px); }
+.link:active { transform: translateY(1px); }
+
+.index .t,
+.index .d,
+.index .n {
+  transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease;
+}
+
+.index a:hover .t,
+.index a:hover .d,
+.index a:focus-visible .t,
+.index a:focus-visible .d { transform: translateX(0.45rem); }
+
+.doc[dir="rtl"] .index a:hover .t,
+.doc[dir="rtl"] .index a:hover .d,
+.doc[dir="rtl"] .index a:focus-visible .t,
+.doc[dir="rtl"] .index a:focus-visible .d { transform: translateX(-0.45rem); }
+
+.index a:hover .n,
+.index a:focus-visible .n { color: var(--red); }
+
+.reg a {
+  transition: background-color 0.3s ease;
+}
+
+.reg a:hover,
+.reg a:focus-visible { background: rgba(236, 229, 216, 0.035); }
+
+.reg .name { transition: color 0.2s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+
+.reg a:hover .name,
+.reg a:focus-visible .name { transform: translateX(3px); }
+
+.doc[dir="rtl"] .reg a:hover .name,
+.doc[dir="rtl"] .reg a:focus-visible .name { transform: translateX(-3px); }
+
+.mark::before { transition: transform 0.35s cubic-bezier(0.2, 1.4, 0.35, 1); }
+.mark:hover::before { transform: scale(1.6); }
+
+/* ---------- section rhythm: more air between the big blocks ---------- */
+
+.plate__grid { padding-block: clamp(3rem, 9vh, 5.2rem); }
+
+.plate__name { font-size: clamp(2.9rem, 11vw, 5.6rem); }
+
+@media (min-width: 52rem) {
+  .plate__name { font-size: clamp(3.2rem, 7.6vw, 6.6rem); }
 }
