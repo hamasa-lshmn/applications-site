@@ -1,17 +1,30 @@
 name: Refresh the APK downloads
 
 # The APKs live inside the deployment, so a new release of an app reaches the
-# site with the next build. This checks every two hours whether the newest
-# release is already on the site and, when it is not, pushes an empty commit to
-# start that build. Nothing else is needed: no token, no deploy hook.
+# site with the next build. This checks whether the newest release is already on
+# the site and, when it is not, pushes an empty commit to start that build.
+#
+# Every half hour, at :13 and :43, not on the hour: GitHub delays or drops
+# scheduled runs at the top of the hour, when load is highest, and a two-hourly
+# run on the hour left v0.7.0 of Masader off the site for two hours on
+# 2026-12-26. A new release now reaches the site within about 45 minutes at
+# worst, and the guard below lets a run retry the push if a build never lands.
+# repository_dispatch (event type "apk-release") is here for the day an app
+# repo can call it straight from its own release workflow.
 
 on:
   schedule:
-    - cron: "0 */2 * * *"
+    - cron: "13,43 * * * *"
   workflow_dispatch:
+  repository_dispatch:
+    types: [apk-release]
 
 permissions:
   contents: write
+
+concurrency:
+  group: refresh-apks
+  cancel-in-progress: false
 
 jobs:
   refresh:
@@ -23,12 +36,12 @@ jobs:
         id: check
         run: node scripts/stale.js
 
-      - name: Do not stack refresh commits when a build is not landing
+      - name: Do not stack refresh commits while a build is still landing
         id: guard
         run: |
           if [ "$(git log -1 --format=%s)" = "Refresh the APK downloads" ]; then
             age=$(( $(date +%s) - $(git log -1 --format=%ct) ))
-            if [ "$age" -lt 21600 ]; then
+            if [ "$age" -lt 1200 ]; then
               echo "skip=1" >> "$GITHUB_OUTPUT"
             fi
           fi
