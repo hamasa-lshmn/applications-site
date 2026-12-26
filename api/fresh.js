@@ -19,7 +19,9 @@ const SITE = process.env.SITE_URL || "https://elshamy-lovat.vercel.app";
 module.exports = async function handler(req, res) {
   // One check per five minutes per edge, so a burst of visits cannot start a
   // dozen builds at once.
-  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=600");
+  // No caching: this runs when a page opens or a release workflow calls it, both
+  // of them rare, and a cached answer would swallow the one check that matters.
+  res.setHeader("Cache-Control", "no-store");
   res.setHeader("Content-Type", "application/json");
 
   let live;
