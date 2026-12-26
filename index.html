@@ -2,6 +2,10 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
+<script>
+/* The opening curtain is a JavaScript-only courtesy: no script, no curtain. */
+(function(){var d=document.documentElement;try{if(sessionStorage.getItem("seen")==="1"){d.className+=" no-boot";}else{d.className+=" boot";}}catch(e){d.className+=" boot";}})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mohamed Elshamy — Applications</title>
 <meta name="description" content="Mohamed Elshamy: three Android apps and twelve open-source tools.">
@@ -242,5 +246,8 @@
     </main>
   </div>
 </div>
+<script>
+try{if(document.documentElement.classList.contains("boot")){setTimeout(function(){sessionStorage.setItem("seen","1");},1000);}}catch(e){}
+</script>
 </body>
 </html>
