@@ -69,6 +69,24 @@ async function main() {
     }
   }
 
+  // The APKs are baked into this deployment, so a new release only reaches the
+  // buttons after a rebuild. The page asks the deployment to check itself once
+  // per visit; if it is behind, the function starts a deploy and the next visit
+  // gets the new file. Injected here rather than written into index.html so the
+  // page source stays the page source.
+  const pageFile = path.join(OUT, "index.html");
+  const page = fs.readFileSync(pageFile, "utf8");
+  const trigger = [
+    "<script>",
+    "/* Ask the deployment whether it is serving the newest build of each app.",
+    "   Fire and forget: a failure here must not affect the page. */",
+    "if (window.fetch) fetch(\"/api/fresh\", {credentials: \"omit\"}).catch(function(){});",
+    "</script>"
+  ].join("\n");
+  if (page.includes("</body>")) {
+    fs.writeFileSync(pageFile, page.replace("</body>", trigger + "\n</body>"));
+  }
+
   const sizes = {};
   for (const app of APPS) {
     sizes[app.key] = await download(app);
