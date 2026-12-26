@@ -292,7 +292,7 @@ try{if(document.documentElement.classList.contains("boot")){setTimeout(function(
 (function(){
   var metas = [].slice.call(document.querySelectorAll("[data-size]"));
   if(!metas.length || !window.fetch) return;
-  fetch("/api/sizes", {credentials: "omit"}).then(function(r){
+  fetch("/sizes.json", {credentials: "omit"}).then(function(r){
     return r.ok ? r.json() : null;
   }).then(function(data){
     if(!data) return;

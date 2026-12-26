@@ -1,0 +1,8 @@
+{
+  "name": "elshamy-applications",
+  "private": true,
+  "description": "Portfolio page for three Android apps and twelve open-source tools.",
+  "engines": {
+    "node": ">=18"
+  }
+}
