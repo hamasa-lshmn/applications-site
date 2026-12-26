@@ -80,6 +80,7 @@ a { color: inherit; }
 #l-ar:checked ~ .site .doc--en,
 #l-en:checked ~ .site .doc--ar { display: none; }
 
+
 #l-en:checked ~ .site .doc--en {
   display: block;
   animation: enter-ltr 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
