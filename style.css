@@ -638,6 +638,66 @@ html[dir="rtl"] .progress i { transform-origin: 100% 50%; }
   text-wrap: pretty;
 }
 
+/* the feature list: a hairline the red pen ticks off, one line per feature */
+
+.plate__features {
+  margin: 1.5rem 0 0;
+  max-width: 56ch;
+}
+
+.plate__features-title {
+  margin: 0 0 0.7rem;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--stone);
+}
+
+.doc[dir="rtl"] .plate__features-title {
+  font-family: var(--body);
+  font-weight: 500;
+  font-size: 0.8rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.plate__features ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-inline-start: 1px solid var(--rule);
+}
+
+.plate__features li {
+  position: relative;
+  padding-inline-start: 1.4rem;
+  padding-block: 0.5rem;
+  color: var(--bone-dim);
+  line-height: 1.85;
+  text-wrap: pretty;
+}
+
+.plate__features li + li {
+  border-block-start: 1px solid var(--rule);
+}
+
+.plate__features li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 1.02em;
+  width: 0.6rem;
+  height: 1.5px;
+  background: var(--red);
+  opacity: 0.85;
+}
+
+.plate__features b {
+  color: var(--bone);
+  font-weight: 500;
+}
+
 .plate__meta {
   display: flex;
   flex-wrap: wrap;
@@ -1326,6 +1386,7 @@ html[dir="rtl"] .progress i { transform-origin: 100% 50%; }
     .plate__body > *:nth-child(5) { animation-range: entry 16% entry 100%; }
     .plate__body > *:nth-child(6) { animation-range: entry 20% entry 100%; }
     .plate__body > *:nth-child(7) { animation-range: entry 24% entry 100%; }
+    .plate__body > *:nth-child(8) { animation-range: entry 28% entry 100%; }
 
     .plate::before {
       animation: ghost-drift linear both;
