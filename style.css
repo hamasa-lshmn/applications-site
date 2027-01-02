@@ -1726,6 +1726,11 @@ html[dir="rtl"] .band::before { transform-origin: 100% 50%; }
   gap: clamp(0.75rem, 3vw, 1.15rem);
 }
 
+.plate__latin--ar {
+  font-family: var(--body);
+  font-size: 0.95rem;
+  letter-spacing: 0;
+}
 .plate__head + .plate__latin {
   margin-inline-start: calc(clamp(52px, 14vw, 66px) + clamp(0.75rem, 3vw, 1.15rem));
 }
